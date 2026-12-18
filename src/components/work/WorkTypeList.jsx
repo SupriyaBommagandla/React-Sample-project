@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { getAllWorks, updateWork, deleteWork } from "../../services/workService";
+import { getAllWorkTypes, updateWorkType, deleteWorkType } from "../../services/workTypeService";
 
-function WorkList({ refreshKey }) {
-  const [works, setWorks] = useState([]);
+function WorkTypeList({ refreshKey }) {
+  const [workTypes, setWorktypes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [editingId, setEditingId] = useState(null);
@@ -13,19 +13,24 @@ function WorkList({ refreshKey }) {
   useEffect(() => {
     let cancelled = false;
 
-    async function loadWorks() {
+    async function loadWorkTypes() {
       try {
-        const response = await getAllWorks();
+       const response = await getAllWorkTypes();
+
+console.log("API DATA:", response.data);
+console.log("ARRAY CHECK:", Array.isArray(response.data));
+
+setWorktypes(response.data);
 
         if (!cancelled) {
-          setWorks(response.data);
+          setWorktypes(response.data);
           setError("");
         }
       } catch (error) {
-        console.error("Error fetching works:", error);
+        console.error("Error fetching worktypes:", error);
 
         if (!cancelled) {
-          setError("Unable to load work records.");
+          setError("Unable to load worktype records.");
         }
       } finally {
         if (!cancelled) {
@@ -34,37 +39,37 @@ function WorkList({ refreshKey }) {
       }
     }
 
-    loadWorks();
+    loadWorkTypes();
 
     return () => {
       cancelled = true;
     };
   }, [refreshKey]);
 
-  const fetchWorks = async () => {
+  const fetchWorkTypes = async () => {
     try {
       setLoading(true);
       setError("");
 
-      const response = await getAllWorks();
-      setWorks(response.data);
+      const response = await getAllWorkTypes();
+      setWorktypes(response.data);
     } catch (error) {
-      console.error("Error fetching works:", error);
-      setError("Unable to load work records.");
+      console.error("Error fetching worktypes:", error);
+      setError("Unable to load worktype records.");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleEdit = (work) => {
-    setEditingId(work.id);
-    setEditedName(work.name);
+  const handleEdit = (workType) => {
+    setEditingId(workType.id);
+    setEditedName(workType.name);
     setError("");
   };
 
-  const handleUpdate = async (work) => {
+  const handleUpdate = async (workType) => {
     if (!editedName.trim()) {
-      setError("Work name is required.");
+      setError("Worktype name is required.");
       return;
     }
 
@@ -72,16 +77,16 @@ function WorkList({ refreshKey }) {
       setSaving(true);
       setError("");
 
-      await updateWork({
-        ...work,
+      await updateWorkType({
+        ...workType,
         name: editedName.trim(),
       });
 
       setEditingId(null);
-      await fetchWorks();
+      await fetchWorkTypes();
     } catch (error) {
-      console.error("Error updating work:", error);
-      setError("Failed to update work.");
+      console.error("Error updating worktype:", error);
+      setError("Failed to update worktype.");
     } finally {
       setSaving(false);
     }
@@ -93,9 +98,9 @@ function WorkList({ refreshKey }) {
     setError("");
   };
 
-  const handleDelete = async (work) => {
+  const handleDelete = async (workType) => {
     const confirmed = window.confirm(
-      `Are you sure you want to delete "${work.name}"?`
+      `Are you sure you want to delete "${workType.name}"?`
     );
 
     if (!confirmed) {
@@ -103,43 +108,43 @@ function WorkList({ refreshKey }) {
     }
 
     try {
-      setDeletingId(work.id);
+      setDeletingId(workType.id);
       setError("");
 
-      await deleteWork(work.id);
+      await deleteWorkType(workType.id);
 
-      if (editingId === work.id) {
+      if (editingId === workType.id) {
         setEditingId(null);
         setEditedName("");
       }
 
-      await fetchWorks();
+      await fetchWorkTypes();
     } catch (error) {
-      console.error("Error deleting work:", error);
-      setError("Failed to delete work.");
+      console.error("Error deleting worktype:", error);
+      setError("Failed to delete worktype.");
     } finally {
       setDeletingId(null);
     }
   };
 
-  if (loading && works.length === 0) {
-    return <p>Loading works...</p>;
+  if (loading && workTypes.length === 0) {
+    return <p>Loading worktypes...</p>;
   }
 
   return (
     <div>
-      <h2>Work List</h2>
+      <h2>Worktype List</h2>
 
       {error && <p role="alert">{error}</p>}
 
-      {works.length === 0 ? (
-        <p>No work records found.</p>
+      {workTypes.length === 0 ? (
+        <p>No worktype records found.</p>
       ) : (
         <table border="1" cellPadding="10">
           <thead>
             <tr>
               <th>ID</th>
-              <th>Work Name</th>
+              <th>Worktype Name</th>
               <th>Inserted On</th>
               <th>Updated On</th>
               <th>Actions</th>
@@ -147,34 +152,34 @@ function WorkList({ refreshKey }) {
           </thead>
 
           <tbody>
-            {works.map((work) => (
-              <tr key={work.id}>
-                <td>{work.id}</td>
+            {workTypes.map((workType) => (
+              <tr key={workType.id}>
+                <td>{workType.id}</td>
 
                 <td>
-                  {editingId === work.id ? (
+                  {editingId === workType.id ? (
                     <input
                       type="text"
                       value={editedName}
                       onChange={(event) =>
                         setEditedName(event.target.value)
                       }
-                      aria-label="Edit work name"
+                      aria-label="Edit worktype name"
                     />
                   ) : (
-                    work.name
+                    workType.name
                   )}
                 </td>
 
-                <td>{work.insertedOnTime || "-"}</td>
-                <td>{work.updatedOnTime || "-"}</td>
+                <td>{workType.insertedOnTime || "-"}</td>
+                <td>{workType.updatedOnTime || "-"}</td>
 
                 <td>
-                  {editingId === work.id ? (
+                  {editingId === workType.id ? (
                     <>
                       <button
                         type="button"
-                        onClick={() => handleUpdate(work)}
+                        onClick={() => handleUpdate(workType)}
                         disabled={saving}
                       >
                         {saving ? "Saving..." : "Save"}
@@ -192,7 +197,7 @@ function WorkList({ refreshKey }) {
                     <>
                       <button
                         type="button"
-                        onClick={() => handleEdit(work)}
+                        onClick={() => handleEdit(workType)}
                         disabled={deletingId !== null || saving}
                       >
                         Edit
@@ -200,10 +205,10 @@ function WorkList({ refreshKey }) {
 
                       <button
                         type="button"
-                        onClick={() => handleDelete(work)}
+                        onClick={() => handleDelete(workType)}
                         disabled={deletingId !== null || saving}
                       >
-                        {deletingId === work.id ? "Deleting..." : "Delete"}
+                        {deletingId === workType.id ? "Deleting..." : "Delete"}
                       </button>
                     </>
                   )}
@@ -217,4 +222,4 @@ function WorkList({ refreshKey }) {
   );
 }
 
-export default WorkList;
+export default WorkTypeList;

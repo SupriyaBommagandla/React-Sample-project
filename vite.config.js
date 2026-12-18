@@ -9,7 +9,7 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      "/work": {
+      "/api/worktypes": {
         target: "http://localhost:8080",
         changeOrigin: true,
       },

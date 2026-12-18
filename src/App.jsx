@@ -1,23 +1,24 @@
 import { useState } from "react";
-import WorkForm from "./components/work/WorkForm";
-import WorkList from "./components/work/WorkList";
-
+import WorkTypeForm from "./components/work/WorkTypeForm";
+import WorkTypeList from "./components/work/WorkTypeList";
+ 
 function App() {
   const [refreshKey, setRefreshKey] = useState(0);
-
-  const handleWorkCreated = () => {
+ 
+  const handleWorkTypeCreated = () => {
     setRefreshKey((previous) => previous + 1);
   };
-
+ 
   return (
     <div>
       <h1>Work Management</h1>
-
-      <WorkForm onWorkCreated={handleWorkCreated} />
-
-      <WorkList refreshKey={refreshKey} />
+ 
+      <WorkTypeForm onWorkTypeCreated={handleWorkTypeCreated} />
+ 
+      <WorkTypeList refreshKey={refreshKey} />
     </div>
   );
 }
-
+ 
 export default App;
+ 
